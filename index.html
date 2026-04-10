@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html>
+<head>
+<style>
+    .calc-container {
+        font-family: 'Helvetica', Arial, sans-serif;
+        max-width: 350px;
+        margin: 20px auto;
+        padding: 30px;
+        border: 2px solid #000;
+        background-color: #fff;
+        text-align: center;
+    }
+    h2 { font-weight: bold; text-transform: uppercase; letter-spacing: 2px; }
+    .input-group { margin-top: 15px; text-align: left; }
+    label { font-size: 10px; font-weight: bold; text-transform: uppercase; }
+    input, select {
+        width: 100%;
+        padding: 12px;
+        margin-top: 5px;
+        border: 1px solid #000;
+        font-size: 16px;
+        box-sizing: border-box;
+    }
+    #resultado {
+        margin-top: 25px;
+        font-size: 22px;
+        font-weight: bold;
+        background: #f9f9f9;
+        padding: 15px;
+        border: 1px dashed #ccc;
+    }
+    .promo-msg { color: #27ae60; font-size: 13px; font-weight: bold; margin-top: 8px; }
+    .btn-wpp {
+        display: block;
+        margin-top: 20px;
+        padding: 15px;
+        background-color: #000;
+        color: #fff;
+        text-decoration: none;
+        text-transform: uppercase;
+        font-size: 12px;
+        letter-spacing: 1px;
+    }
+</style>
+</head>
+<body>
+
+<div class="calc-container">
+    <h2>Presupuestador</h2>
+    
+    <div class="input-group">
+        <label>Ancho (cm)</label>
+        <input type="number" id="ancho" value="30" oninput="calcular()">
+    </div>
+    
+    <div class="input-group">
+        <label>Alto (cm)</label>
+        <input type="number" id="alto" value="40" oninput="calcular()">
+    </div>
+    
+    <div class="input-group">
+        <label>Cantidad</label>
+        <select id="cantidad" onchange="calcular()">
+            <option value="1">1 Unidad</option>
+            <option value="2">Pack x2 (20% OFF)</option>
+        </select>
+    </div>
+
+    <div id="resultado">Total: $15.000</div>
+    <div id="promo-info"></div>
+    
+    <a class="btn-wpp" href="https://wa.me/549261XXXXXXX?text=Hola!%20Quiero%20encargar%20un%20presupuesto">
+        Consultar por WhatsApp
+    </a>
+</div>
+
+<script>
+function calcular() {
+    const ancho = parseFloat(document.getElementById('ancho').value) || 0;
+    const alto = parseFloat(document.getElementById('alto').value) || 0;
+    const cantidad = parseInt(document.getElementById('cantidad').value);
+    
+    // --- LÓGICA DE PRECIOS ---
+    // Esta constante controla todo. Si sube el material, subís este 12.5
+    const factorPrecio = 12.5; 
+    
+    // Calculamos el precio base (30x40 * 12.5 = 15000)
+    let precioUnitario = (ancho * alto) * factorPrecio / 100;
+    
+    // Redondeamos para que siempre termine en 00
+    precioUnitario = Math.ceil(precioUnitario / 100) * 100;
+
+    let total;
+    let mensaje = "";
+
+    if (cantidad === 2) {
+        // Aplicamos el 20% de descuento al total de los dos
+        total = (precioUnitario * 2) * 0.8;
+        let ahorro = (precioUnitario * 2) - total;
+        mensaje = `<div class="promo-msg">¡Ahorrás $${ahorro.toLocaleString('es-AR')}!</div>`;
+    } else {
+        total = precioUnitario;
+    }
+
+    document.getElementById('resultado').innerText = `Total: $${total.toLocaleString('es-AR')}`;
+    document.getElementById('promo-info').innerHTML = mensaje;
+}
+
+// Iniciar cálculo
+window.onload = calcular;
+</script>
+
+</body>
+</html>
